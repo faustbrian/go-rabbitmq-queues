@@ -425,7 +425,7 @@ func TestApplyTopologyDeclaresDevelopmentTopologyWithExplicitArgumentsAndBinding
 		t.Fatalf("declaration result = %#v binds %d", result, channel.bindCalls)
 	}
 	topology.Bindings[0].Arguments[4].Bytes[0] = 9
-	if boundBytes[0] != 1 {
+	if len(boundBytes) == 0 || boundBytes[0] != 1 {
 		t.Fatal("binding declaration retained a caller-owned byte argument")
 	}
 }

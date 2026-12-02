@@ -529,7 +529,7 @@ func openAMQPTopologyConnectionWithContext(
 	}
 	topology, ok := channel.(topologyChannel)
 	if !ok {
-		_ = channel.Close()
+		_ = channel.Close() //nolint:nilaway // usableAMQPChannel rejected a nil channel above.
 		_ = closeWithDeadline(client, deadline)
 		return nil, nil, ErrTopologyUnavailable
 	}

@@ -70,7 +70,7 @@ func TestProducerObservesPublishReturnConfirmLatencyBlockingRecoveryAndShutdown(
 	}
 	observations := drainObservations(producer.Observations())
 	assertTerminalObservationResource(t, observations, ObservationProducer)
-	assertObservationKinds(t, observations, map[ObservationKind]bool{
+	assertObservationKinds(t, observations, map[ObservationKind]bool{ //nolint:exhaustive // the map lists only the observation kinds this scenario must emit.
 		ObservationConnectionState:     true,
 		ObservationConnectionBlocked:   true,
 		ObservationReconnect:           true,
@@ -123,7 +123,7 @@ func TestProducerObservesAmbiguousOutcomeAndBacklogPressure(t *testing.T) {
 		t.Fatalf("Close(): %v", err)
 	}
 	observations := drainObservations(producer.Observations())
-	assertObservationKinds(t, observations, map[ObservationKind]bool{
+	assertObservationKinds(t, observations, map[ObservationKind]bool{ //nolint:exhaustive // the map lists only the observation kinds this scenario must emit.
 		ObservationAmbiguous:       true,
 		ObservationBacklogPressure: true,
 	})
@@ -181,7 +181,7 @@ func TestConsumerObservesDeliveriesFailuresSettlementsBacklogAndShutdown(t *test
 	}
 	observations := append(prefix, drainObservations(consumer.Observations())...)
 	assertTerminalObservationResource(t, observations, ObservationConsumer)
-	assertObservationKinds(t, observations, map[ObservationKind]bool{
+	assertObservationKinds(t, observations, map[ObservationKind]bool{ //nolint:exhaustive // the map lists only the observation kinds this scenario must emit.
 		ObservationConnectionState: true,
 		ObservationDelivery:        true,
 		ObservationRedelivery:      true,

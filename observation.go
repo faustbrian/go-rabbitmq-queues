@@ -203,6 +203,8 @@ func publishObservationOutcome(state PublishState) ObservationOutcome {
 		return ObservationReturned
 	case PublishAmbiguous:
 		return ObservationAmbiguousOutcome
+	case PublishNotSent:
+		fallthrough
 	default:
 		return ObservationNotSent
 	}

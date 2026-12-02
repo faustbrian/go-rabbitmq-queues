@@ -10,6 +10,11 @@
 
 ## [Unreleased]
 
+### Changed
+
+- Make enum switches list every value and fold the disabled delayed-retry
+  check into its switch for the golib lint floor; behavior is unchanged.
+
 ### Documentation
 
 - Clarify publish admission/cancellation and definitive outcomes, local settlement

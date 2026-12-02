@@ -851,7 +851,7 @@ func TestLifecycleDecisionHelpersPreserveEveryIndependentCondition(t *testing.T)
 			t.Fatalf("%s producer drain = %t, want %t", name, got, test.want)
 		}
 	}
-	for duration, want := range map[time.Duration]bool{-time.Nanosecond: false, 0: false, time.Nanosecond: true} {
+	for duration, want := range map[time.Duration]bool{-time.Nanosecond: false, 0: false, time.Nanosecond: true} { //nolint:exhaustive // time.Duration is not an enum; these are sample durations.
 		if got := positiveDuration(duration); got != want {
 			t.Fatalf("positiveDuration(%s) = %t, want %t", duration, got, want)
 		}
@@ -1662,6 +1662,8 @@ func TestBindingPrimitiveBudgetsAccumulateAndCanonicalizeEveryField(t *testing.T
 				wantBytes += 8
 			case HeaderBytes:
 				wantBytes += len(argument.Bytes)
+			case HeaderString:
+				// Other values need no handling here.
 			}
 		}
 		limits.MaxHeaderBytes = wantBytes

@@ -751,7 +751,7 @@ func TestConsumerDrainDeadlineForcesBlockedCancellationClosed(t *testing.T) {
 	if err != nil {
 		t.Fatalf("construct consumer: %v", err)
 	}
-	consumer.config.HandlerTimeout = 20 * time.Millisecond
+	consumer.config.HandlerTimeout = 20 * time.Millisecond //nolint:nilaway // consumer constructors return a non-nil *Consumer whenever their error is nil, and openConsumerWith checks consumerOpenSucceeded.
 	drained := make(chan error, 1)
 	go func() { drained <- consumer.Drain(context.Background()) }()
 	var drainErr error
@@ -785,7 +785,7 @@ func TestConsumerSettlementDeadlineTerminatesAndClosesResources(t *testing.T) {
 	if err != nil {
 		t.Fatalf("construct consumer: %v", err)
 	}
-	consumer.config.HandlerTimeout = 20 * time.Millisecond
+	consumer.config.HandlerTimeout = 20 * time.Millisecond //nolint:nilaway // consumer constructors return a non-nil *Consumer whenever their error is nil, and openConsumerWith checks consumerOpenSucceeded.
 	channel.deliveries <- testAMQPDelivery(14)
 	select {
 	case <-consumer.Done():

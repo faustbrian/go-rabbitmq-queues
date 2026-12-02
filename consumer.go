@@ -144,7 +144,7 @@ func newConsumerFromChannelWithRecovery(
 		shutdownDone:     make(chan struct{}),
 	}
 	consumer.observe(Observation{Kind: ObservationConnectionState, Outcome: ObservationConnected})
-	go consumer.run(generation)
+	go consumer.run(generation) //nolint:contextcheck // the consumer outlives the setup ctx and runs on its own lifetime context.
 	return consumer, nil
 }
 
@@ -189,7 +189,7 @@ func setupConsumerGeneration(
 	}); err != nil {
 		return nil, err
 	}
-	cancellations := channel.NotifyCancel(make(chan string, 1))
+	cancellations := channel.NotifyCancel(make(chan string, 1)) //nolint:nilaway // callers pass a channel already checked by consumerInputsPresent or usableConsumerResources.
 	if cancellations == nil {
 		_ = boundedCloseConsumerResources(
 			resource, channel, consumerCleanupDeadline(setupContext, config.HandlerTimeout),
@@ -377,7 +377,7 @@ func (consumer *Consumer) consumeGeneration(generation *consumerGeneration) bool
 	pending := make([]consumerEnvelope, consumerPendingCapacity(consumer.config.Prefetch))
 	pendingHead := 0
 	pendingCount := 0
-	cancellations := generation.cancellations
+	cancellations := generation.cancellations //nolint:nilaway // run gets the initial generation accepted by acceptedConsumerGeneration and later ones from recoverRuntime only when ok, both non-nil.
 	recoveryDone := consumer.recoveryContext.Done()
 	lifetimeDone := consumer.lifetimeContext.Done()
 	draining := false
@@ -592,6 +592,8 @@ func (consumer *Consumer) settle(generation *consumerGeneration, tag uint64, set
 				outcome = ObservationAcknowledged
 			case SettlementNegativeAcknowledge:
 				outcome = ObservationNegativeAcknowledged
+			case SettlementReject, SettlementDelegate:
+				// Other values need no handling here.
 			}
 			consumer.observe(Observation{Kind: ObservationSettlement, Outcome: outcome})
 			if isAcknowledgement(settlement.Method) {
@@ -617,9 +619,9 @@ func applySettlement(channel consumerChannel, tag uint64, settlement Settlement)
 		return channel.Nack(tag, false, settlement.Requeue)
 	case SettlementReject:
 		return channel.Reject(tag, settlement.Requeue)
-	default:
-		return ErrInvalidSettlement
+	case SettlementDelegate:
 	}
+	return ErrInvalidSettlement
 }
 
 func (consumer *Consumer) failGeneration(generation *consumerGeneration) {
@@ -713,7 +715,7 @@ func (consumer *Consumer) setDrainError() {
 func (consumer *Consumer) drainError() error {
 	consumer.stateMu.Lock()
 	defer consumer.stateMu.Unlock()
-	if consumer.drainErr != nil || consumer.resourceErr != nil {
+	if consumer.drainErr != nil || consumer.resourceErr != nil { //nolint:nilaway // consumer constructors return a non-nil *Consumer whenever their error is nil, and openConsumerWith checks consumerOpenSucceeded.
 		return ErrConsumerUnavailable
 	}
 	return nil
@@ -729,13 +731,13 @@ func (consumer *Consumer) currentGeneration() *consumerGeneration {
 // the observation stream closed. It can remain open for an uncooperative
 // handler, and a healthy Drain can finish without closing the connection.
 // Shutdown is still required to release retained owned resources.
-func (consumer *Consumer) Done() <-chan struct{} { return consumer.done }
+func (consumer *Consumer) Done() <-chan struct{} { return consumer.done } //nolint:nilaway // consumer constructors return a non-nil *Consumer whenever their error is nil, and openConsumerWith checks consumerOpenSucceeded.
 
 // Err reports a sanitized unexpected terminal consumer failure.
 func (consumer *Consumer) Err() error {
 	consumer.stateMu.Lock()
 	defer consumer.stateMu.Unlock()
-	return consumer.terminalErr
+	return consumer.terminalErr //nolint:nilaway // consumer constructors return a non-nil *Consumer whenever their error is nil, and openConsumerWith checks consumerOpenSucceeded.
 }
 
 // Pause stops new handler admission without cancelling the active broker
@@ -749,7 +751,7 @@ func (consumer *Consumer) Pause() error {
 	}
 	if !consumer.paused {
 		consumer.paused = true
-		consumer.resume = make(chan struct{})
+		consumer.resume = make(chan struct{}) //nolint:nilaway // consumer constructors return a non-nil *Consumer whenever their error is nil, and openConsumerWith checks consumerOpenSucceeded.
 		consumer.signalAdmissionChanged()
 	}
 	return nil
@@ -765,7 +767,7 @@ func (consumer *Consumer) Resume() error {
 	if consumer.paused {
 		consumer.paused = false
 		close(consumer.resume)
-		consumer.resume = nil
+		consumer.resume = nil //nolint:nilaway // consumer constructors return a non-nil *Consumer whenever their error is nil, and openConsumerWith checks consumerOpenSucceeded.
 		consumer.signalAdmissionChanged()
 	}
 	return nil
@@ -836,7 +838,7 @@ func consumerCompletedDrainResult(ctx context.Context, drainErr error) error {
 // same lossy, nonblocking channel; multiple readers divide events rather than
 // receiving broadcasts. The package alone closes it, including tail-loss data.
 func (consumer *Consumer) Observations() <-chan Observation {
-	return consumer.observations.channel
+	return consumer.observations.channel //nolint:nilaway // consumer constructors return a non-nil *Consumer whenever their error is nil, and openConsumerWith checks consumerOpenSucceeded.
 }
 
 func (consumer *Consumer) observe(observation Observation) {
@@ -886,7 +888,7 @@ func (consumer *Consumer) Shutdown(ctx context.Context) error {
 	if !contextProvided(ctx) {
 		return ErrContextRequired
 	}
-	consumer.shutdownOnce.Do(func() {
+	consumer.shutdownOnce.Do(func() { //nolint:contextcheck // shutdown cleanup deliberately continues after the caller ctx returns early, bounded by HandlerTimeout.
 		deadline := time.Now().Add(consumer.config.HandlerTimeout)
 		consumer.admissionMu.Lock()
 		consumer.shutdownAdmissionClosed.Store(true)
@@ -906,9 +908,9 @@ func (consumer *Consumer) Shutdown(ctx context.Context) error {
 	}
 	select {
 	case <-ctx.Done():
-		return ctx.Err()
+		return ctx.Err() //nolint:nilaway // contextProvided rejected a nil ctx at the top of this method.
 	case <-consumer.shutdownDone:
-		return consumer.shutdownErr
+		return consumer.shutdownErr //nolint:nilaway // consumer constructors return a non-nil *Consumer whenever their error is nil, and openConsumerWith checks consumerOpenSucceeded.
 	}
 }
 
@@ -937,7 +939,7 @@ func (consumer *Consumer) closeGeneration(generation *consumerGeneration, deadli
 	if !consumerGenerationPresent(generation) {
 		return nil
 	}
-	generation.closeOnce.Do(func() {
+	generation.closeOnce.Do(func() { //nolint:nilaway // consumerGenerationPresent returned early for a nil generation.
 		generation.closed.Store(true)
 		go func() {
 			generation.closeErr = boundedCloseConsumerResources(generation.resource, generation.channel, deadline)

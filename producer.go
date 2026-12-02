@@ -200,7 +200,7 @@ func newProducerFromChannelWithRecovery(
 	producer.connectionClosed = connectionClosed
 	producer.connectionBlocked = connectionBlocked
 	producer.observe(Observation{Kind: ObservationConnectionState, Outcome: ObservationConnected})
-	go producer.runEvents(
+	go producer.runEvents( //nolint:contextcheck // the producer event loop outlives the setup ctx and runs on its own events context.
 		producer.returns,
 		producer.confirms,
 		producer.connectionClosed,
@@ -223,7 +223,7 @@ func producerInputsPresent(session string, channel producerChannel, resource io.
 }
 
 func deadlineFor(ctx context.Context, fallback time.Duration) time.Time {
-	if deadline, ok := ctx.Deadline(); ok {
+	if deadline, ok := ctx.Deadline(); ok { //nolint:nilaway // every caller passes a ctx accepted by contextProvided or derived from one with context.With*.
 		return deadline
 	}
 	return time.Now().Add(fallback)
@@ -241,7 +241,7 @@ func (producer *Producer) Publish(ctx context.Context, publication Publication) 
 	if !contextProvided(ctx) {
 		return PublishResult{State: PublishNotSent}, ErrContextRequired
 	}
-	if err := publication.Validate(producer.config.Limits); consumerOperationFailed(err) {
+	if err := publication.Validate(producer.config.Limits); consumerOperationFailed(err) { //nolint:nilaway // producer constructors return a non-nil *Producer whenever their error is nil, and openProducerWith checks producerOpenSucceeded.
 		return PublishResult{State: PublishNotSent}, err
 	}
 	if err := producer.admit(); consumerOperationFailed(err) {
@@ -268,7 +268,7 @@ func (producer *Producer) PublishAsync(ctx context.Context, publication Publicat
 	}
 	select {
 	case <-ctx.Done():
-		return nil, ctx.Err()
+		return nil, ctx.Err() //nolint:nilaway // contextProvided rejected a nil ctx at the top of this method.
 	default:
 	}
 	if err := producer.admit(); consumerOperationFailed(err) {
@@ -625,6 +625,8 @@ func publishResultError(result PublishResult) error {
 		return ErrPublishRejected
 	case PublishAmbiguous:
 		return ErrPublishAmbiguous
+	case PublishNotSent:
+		fallthrough
 	default:
 		return ErrProducerUnavailable
 	}
@@ -748,7 +750,7 @@ func (producer *Producer) IsBlocked() bool {
 // BlockedNotifications emits coalesced sanitized state transitions. The
 // channel closes when the producer lifecycle ends.
 func (producer *Producer) BlockedNotifications() <-chan ConnectionBlockedState {
-	return producer.blockedEvents
+	return producer.blockedEvents //nolint:nilaway // producer constructors return a non-nil *Producer whenever their error is nil, and openProducerWith checks producerOpenSucceeded.
 }
 
 func (producer *Producer) setBlocked(active bool) {
@@ -851,8 +853,8 @@ func (producer *Producer) Shutdown(ctx context.Context) error {
 	}
 	select {
 	case <-ctx.Done():
-		producer.shutdownForceOnce.Do(func() { close(producer.shutdownForce) })
-		return ctx.Err()
+		producer.shutdownForceOnce.Do(func() { close(producer.shutdownForce) }) //nolint:nilaway // producer constructors return a non-nil *Producer whenever their error is nil, and openProducerWith checks producerOpenSucceeded.
+		return ctx.Err()                                                        //nolint:nilaway // contextProvided rejected a nil ctx at the top of this method.
 	case <-producer.shutdownDone:
 		return producer.resourceErr
 	}
@@ -907,7 +909,7 @@ func (producer *Producer) Close(ctx context.Context) error { return producer.Shu
 // multiple readers divide events rather than receiving independent broadcasts.
 // It is lossy/nonblocking with terminal tail-drop reporting; never close it.
 func (producer *Producer) Observations() <-chan Observation {
-	return producer.observations.channel
+	return producer.observations.channel //nolint:nilaway // producer constructors return a non-nil *Producer whenever their error is nil, and openProducerWith checks producerOpenSucceeded.
 }
 
 func (producer *Producer) observe(observation Observation) {
@@ -936,6 +938,8 @@ func shouldObserveConfirmationLatency(started time.Time, state PublishState) boo
 	switch state {
 	case PublishConfirmed, PublishRejected, PublishReturned:
 		return true
+	case PublishNotSent, PublishAmbiguous:
+		fallthrough
 	default:
 		return false
 	}
@@ -981,7 +985,7 @@ func closeProducerGeneration(
 			}
 		}
 	})
-	return closeState.err
+	return closeState.err //nolint:nilaway // producerCloseStatePresent returned early for a nil closeState.
 }
 
 func producerCloseStatePresent(closeState *producerGenerationClose) bool {

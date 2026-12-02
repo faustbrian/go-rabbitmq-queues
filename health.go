@@ -47,7 +47,7 @@ func (producer *Producer) Liveness() Liveness {
 	if producer.terminal {
 		return LivenessFailed
 	}
-	if producer.stopped {
+	if producer.stopped { //nolint:nilaway // producer constructors return a non-nil *Producer whenever their error is nil, and openProducerWith checks producerOpenSucceeded.
 		return LivenessStopped
 	}
 	return LivenessLive
@@ -58,7 +58,7 @@ func (producer *Producer) Liveness() Liveness {
 func (producer *Producer) Readiness() Readiness {
 	producer.stateMu.Lock()
 	defer producer.stateMu.Unlock()
-	if producer.closed || producer.unavailable || producer.recovering || producer.blocked || producer.terminal {
+	if producer.closed || producer.unavailable || producer.recovering || producer.blocked || producer.terminal { //nolint:nilaway // producer constructors return a non-nil *Producer whenever their error is nil, and openProducerWith checks producerOpenSucceeded.
 		return ReadinessNotReady
 	}
 	return ReadinessReady
@@ -80,7 +80,7 @@ func (producer *Producer) DependencyHealth() DependencyHealth {
 	if producer.blocked {
 		return DependencyBlocked
 	}
-	if producer.unavailable {
+	if producer.unavailable { //nolint:nilaway // producer constructors return a non-nil *Producer whenever their error is nil, and openProducerWith checks producerOpenSucceeded.
 		return DependencyUnavailable
 	}
 	return DependencyAvailable
@@ -93,7 +93,7 @@ func (consumer *Consumer) Liveness() Liveness {
 	if consumer.terminalErr != nil {
 		return LivenessFailed
 	}
-	if consumer.stopped {
+	if consumer.stopped { //nolint:nilaway // consumer constructors return a non-nil *Consumer whenever their error is nil, and openConsumerWith checks consumerOpenSucceeded.
 		return LivenessStopped
 	}
 	return LivenessLive
@@ -109,7 +109,7 @@ func (consumer *Consumer) Readiness() Readiness {
 	}
 	consumer.stateMu.Lock()
 	defer consumer.stateMu.Unlock()
-	if consumer.stopping || consumer.recovering || consumer.terminalErr != nil || consumer.stopped {
+	if consumer.stopping || consumer.recovering || consumer.terminalErr != nil || consumer.stopped { //nolint:nilaway // consumer constructors return a non-nil *Consumer whenever their error is nil, and openConsumerWith checks consumerOpenSucceeded.
 		return ReadinessNotReady
 	}
 	return ReadinessReady
@@ -125,7 +125,7 @@ func (consumer *Consumer) DependencyHealth() DependencyHealth {
 	if consumer.stopped || consumer.stopping {
 		return DependencyUnknown
 	}
-	if consumer.recovering {
+	if consumer.recovering { //nolint:nilaway // consumer constructors return a non-nil *Consumer whenever their error is nil, and openConsumerWith checks consumerOpenSucceeded.
 		return DependencyRecovering
 	}
 	return DependencyAvailable

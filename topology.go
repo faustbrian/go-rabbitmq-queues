@@ -266,11 +266,10 @@ func validDelayedRetry(value *QueueDelayedRetry) bool {
 	if value == nil {
 		return true
 	}
-	if value.Type == DelayedRetryDisabled {
-		return value.Minimum == 0 && value.Maximum == nil
-	}
 	switch value.Type {
 	case DelayedRetryAll, DelayedRetryFailed, DelayedRetryReturned:
+	case DelayedRetryDisabled:
+		return value.Minimum == 0 && value.Maximum == nil
 	default:
 		return false
 	}
