@@ -65,6 +65,34 @@
       "count": 1
     },
     {
+      "rule_id": "context/no-background",
+      "path": "consumer.go",
+      "message_key": "nobackground",
+      "source_fingerprint": "0925c0ec20b8364532160e033d56e02f637cbd800ab968b016730ab7cd5a7a8a",
+      "count": 2
+    },
+    {
+      "rule_id": "context/no-background",
+      "path": "consumer.go",
+      "message_key": "nobackground",
+      "source_fingerprint": "bdb761c274d363422161bf1ffb26216318938740936a47ba48f46bfdf6591a22",
+      "count": 1
+    },
+    {
+      "rule_id": "context/no-stored-context",
+      "path": "consumer.go",
+      "message_key": "nostoredcontext",
+      "source_fingerprint": "8f44cc41472bcd456e4e10364d92e68b6f888d2593e96688d05849341cda3112",
+      "count": 1
+    },
+    {
+      "rule_id": "context/no-stored-context",
+      "path": "consumer.go",
+      "message_key": "nostoredcontext",
+      "source_fingerprint": "a9586232d1acde141ab6b4ba7056730cb0c023148646700adf0a73443a486e5a",
+      "count": 1
+    },
+    {
       "rule_id": "missing-enum-switch-case",
       "path": "consumer.go",
       "message_key": "missing-cases",
@@ -174,6 +202,13 @@
       "path": "consumer_boundary_test.go",
       "message_key": "resource-not-closed",
       "source_fingerprint": "fcf4054f7d32bf6441c4ff623004b52883be7b04a4a379c0e5c54d197dca7213",
+      "count": 1
+    },
+    {
+      "rule_id": "context/no-background",
+      "path": "consumer_open.go",
+      "message_key": "nobackground",
+      "source_fingerprint": "8af2d83ca0b628b073127a250f202abe276399abb94dfd995e3ac002d624c8c2",
       "count": 1
     },
     {
@@ -394,6 +429,27 @@
       "count": 1
     },
     {
+      "rule_id": "context/no-background",
+      "path": "producer.go",
+      "message_key": "nobackground",
+      "source_fingerprint": "dc616348970c11e8aec847abf53f8dbdcc141c4df565dd392b035b11e1d6a8d5",
+      "count": 1
+    },
+    {
+      "rule_id": "context/no-background",
+      "path": "producer.go",
+      "message_key": "nobackground",
+      "source_fingerprint": "ec2fba90ba18a53b59ec6e626f8deb640d626181916c93bef96c331c95b58315",
+      "count": 1
+    },
+    {
+      "rule_id": "context/no-stored-context",
+      "path": "producer.go",
+      "message_key": "nostoredcontext",
+      "source_fingerprint": "9ce33c188c97d199c0c89335ee66b53c90374badf5163104e1b2981f050360b3",
+      "count": 1
+    },
+    {
       "rule_id": "missing-enum-switch-case",
       "path": "producer.go",
       "message_key": "missing-cases",
@@ -527,6 +583,13 @@
       "count": 1
     },
     {
+      "rule_id": "context/no-background",
+      "path": "producer_open.go",
+      "message_key": "nobackground",
+      "source_fingerprint": "60fdec061ee02cc8eacba00166d9a3e6cdfb03b9c42dae5463162e747cc5a028",
+      "count": 1
+    },
+    {
       "rule_id": "resource-not-closed",
       "path": "producer_open_test.go",
       "message_key": "resource-not-closed",
@@ -601,6 +664,13 @@
       "path": "topology.go",
       "message_key": "missing-cases",
       "source_fingerprint": "b59fa0e274d629f3b9543a6c5bdcfbfe7462828b52dd99ae4d7f9f3476a5650f",
+      "count": 1
+    },
+    {
+      "rule_id": "context/no-background",
+      "path": "topology_apply.go",
+      "message_key": "nobackground",
+      "source_fingerprint": "208b1f8dd5f8a9f5d5f62d9370200a25509170b786c95cc8462d3b8cf469bffa",
       "count": 1
     },
     {
