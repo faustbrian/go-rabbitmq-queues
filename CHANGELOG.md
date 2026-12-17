@@ -1,6 +1,14 @@
 # Changelog
 
-## Unreleased
+## 1.1.2 - 2026-10-22
+
+### Changed
+
+- Publish the current source and documentation with a fresh immutable tag.
+- Build with Go 1.27.3 to address GO-2026-6809 in `crypto/x509`.
+  Consumers should use Go 1.27.3 or newer.
+
+## [Unreleased]
 
 ### Changed
 
@@ -12,16 +20,6 @@
   baselines, the selected-assurance workflow, `verification/package.mk`,
   the `release_dry_run` dispatch input and the `.verification` evidence
   are removed.
-
-## 1.1.2 - 2026-10-22
-
-### Changed
-
-- Publish the current source and documentation with a fresh immutable tag.
-- Build with Go 1.27.3 to address GO-2026-6809 in `crypto/x509`.
-  Consumers should use Go 1.27.3 or newer.
-
-## [Unreleased]
 
 ### Documentation
 
