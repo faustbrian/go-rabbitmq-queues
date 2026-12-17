@@ -111,7 +111,7 @@ application-rollout gates.
 
 The performance and three-node matrices retain their original scenarios and
 twenty-minute job caps, selected through workflow dispatch with
-`full_assurance: true` or `release_dry_run: true`. They are not automatic
+`full_assurance: true`. They are not automatic
 ordinary or scheduled qualification. Required checks every selected outcome;
 the bounded scheduled carrier does not certify broker or PHP behavior.
 

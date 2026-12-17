@@ -18,6 +18,5 @@ each observable decision.
 | RABBITMQ-QUEUE-DEC-004 | AMQP 0-9-1 consumer settlement | `TestConsumerConfiguresManualQOSAndAcknowledgesAfterHandler`, `TestConsumerBoundsRequeueAndRejectsInvalidDelivery`, `TestSettlementPolicyPreventsUnboundedRequeue` | Not assessed |
 | RABBITMQ-QUEUE-DEC-005 | RabbitMQ 4.3 queue and quorum guides | `TestQueuePolicyModelsQueueTypeCapabilities`, `TestQueuePolicyDistinguishesOmittedAndExplicitQuorumDeliveryLimit`, `TestTopologyMutationRequiresExplicitDevelopmentPermit` | Pinned Operator topology fixture |
 
-Use the archived `go-library-tools` source revision recorded by CI to run the
-offline specification check. Review monitored source changes before updating
-their digests; a digest change alone does not authorize a behavior change.
+Review monitored source changes before updating their digests; a digest
+change alone does not authorize a behavior change.

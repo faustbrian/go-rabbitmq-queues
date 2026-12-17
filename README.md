@@ -17,11 +17,6 @@ for operational detail and current evidence boundaries.
 go get github.com/faustbrian/go-rabbitmq-queues@v1
 ```
 
-For shared package families, selection guidance, ownership, and lifecycle
-vocabulary, see the versioned [v1.4.0 Go library ecosystem
-index](https://github.com/faustbrian/go-library-tools/blob/v1.4.0/docs/ecosystem/README.md)
-and its [Integration and data movement family](https://github.com/faustbrian/go-library-tools/blob/v1.4.0/docs/ecosystem/design-language.md#package-families-and-selection).
-
 ## Five-minute producer and worker
 
 The example assumes an operator has provisioned the durable quorum queue
@@ -162,20 +157,14 @@ the [compatibility policy](COMPATIBILITY.md) before production use. Report
 vulnerabilities through the private process in [SECURITY.md](SECURITY.md); use
 [SUPPORT.md](SUPPORT.md) for reproducible defects and adoption questions, and
 consult the [FAQ](docs/faq.md) for common ownership and delivery questions.
-Use Go 1.27.2 and verified public Tools v2.1.3; the module minimum remains
-Go 1.27.0. `make check` and `make ci` run bounded checks; `make check-full`
-explicitly selects full campaigns. Non-policy changes also retain CI-owned
-single-node TLS/PHP checks. Broader matrices require full-assurance or release
-workflow dispatch; scheduled checks remain bounded. See
-[contributing](CONTRIBUTING.md#verification) for standalone tests, fuzz seeds
-versus active smoke, installation and optional mutation. This module is
+Use Go 1.27.2; the module minimum remains Go 1.27.0. `scripts/check.sh` runs
+the same checks as CI. Non-policy changes also retain CI-owned single-node
+TLS/PHP checks. Broader matrices require full-assurance workflow dispatch;
+scheduled checks remain bounded. See
+[contributing](CONTRIBUTING.md#verification) for standalone tests and fuzz
+seeds versus active smoke. This module is
 distributed under the [MIT license](LICENSE).
 
 ## Documentation navigation
 
 [Complete documentation map](docs/README.md#complete-documentation-map) · [Current source package map](docs/package-map.md)
-
-Use the [versioned ecosystem entry](https://github.com/faustbrian/go-library-tools/blob/v1.4.0/docs/ecosystem/README.md) for package
-selection. The [frozen compatibility cohort](https://github.com/faustbrian/go-library-tools/blob/v1.8.4/docs/ecosystem/compatibility-sets.md)
-is separate from current package releases and unpublished source changes.
-Adopting them does not silently update that cohort.
