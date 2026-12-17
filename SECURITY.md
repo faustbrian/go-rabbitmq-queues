@@ -19,8 +19,7 @@ code that ignores cancellation. Native protocol decoding happens before wrapper
 delivery admission, so broker ingress policies remain a deployment obligation.
 
 The [versioned threat model](docs/security-threat-model.md) records the owned
-controls and qualification boundaries. Severity, response targets, remediation,
-embargo and coordinated publication follow the shared
-[vulnerability management process](https://github.com/faustbrian/go-library-tools/blob/main/docs/ecosystem/security/vulnerability-management.md).
+controls and qualification boundaries. Maintainers assess severity, coordinate
+a fix and publish a GitHub security advisory for confirmed vulnerabilities.
 Published versions and unreleased main are distinct; a source fix does not
 establish a qualified public security release or downstream upgrade.
