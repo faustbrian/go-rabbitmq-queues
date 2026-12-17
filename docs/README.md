@@ -1,6 +1,6 @@
 # Documentation
 
-[Repository entry](../README.md) · [Versioned ecosystem](https://github.com/faustbrian/go-library-tools/blob/v1.4.0/docs/ecosystem/README.md)
+[Repository entry](../README.md)
 
 ## Getting started
 
@@ -45,5 +45,4 @@
 - [Package map](package-map.md) — `docs/package-map.md`
 - [Performance evidence](performance.md) — `docs/performance.md`
 - [Security threat model: go-rabbitmq-queues](security-threat-model.md) — `docs/security-threat-model.md`
-- [Source documentation audit](source-documentation-audit.md) — `docs/source-documentation-audit.md`
 - [RabbitMQ queue specification decisions](specification-decisions.md) — `docs/specification-decisions.md`

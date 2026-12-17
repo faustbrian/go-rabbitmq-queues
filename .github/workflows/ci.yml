@@ -5,14 +5,9 @@ on:
   push:
     branches: [main]
   schedule:
-    - cron: '17 3 * * *'
+    - cron: '17 3 * * 1'
   workflow_dispatch:
     inputs:
-      release_dry_run:
-        description: Run the stable release rehearsal
-        required: false
-        default: false
-        type: boolean
       full_assurance:
         description: Run the unchanged broker, PHP, performance and cluster campaigns
         required: false
@@ -22,17 +17,115 @@ on:
 permissions:
   actions: read
   contents: read
-  security-events: write
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  ci:
-    uses: faustbrian/go-library-tools/.github/workflows/library-ci.yml@2e4cbadf9ff46cd170548f9374eeecb19b898749 # v2.13.0
-    with:
-      tooling_sha: 2e4cbadf9ff46cd170548f9374eeecb19b898749
-      source_bootstrap: false
-      source_documentation: check
-      public_dependencies: true
-      release_dry_run: ${{ inputs.release_dry_run || false }}
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: .go-version
+      - run: scripts/check.sh
+      - name: Operator fixtures
+        run: scripts/validate-operator-fixtures.sh
+      - name: Fuzz smoke
+        run: |
+          for target in FuzzPublicationValidation FuzzDeliveryConversion FuzzPublishTrackerCorrelation FuzzTopologyValidation; do
+            go test -run='^$' -fuzz="^${target}\$" -fuzztime=10000x -timeout=20m .
+          done
+
+  secrets:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: .go-version
+      - name: gitleaks
+        env:
+          GOWORK: 'off'
+          BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event_name == 'push' && github.event.before || '' }}
+        run: |
+          # Scan only the new commits when the base is known and reachable;
+          # otherwise scan the full history.
+          range=()
+          if [[ -n "$BASE" && "$BASE" != 0000000000000000000000000000000000000000 ]] && git cat-file -e "$BASE^{commit}" 2>/dev/null; then
+            range=(--log-opts="$BASE..HEAD")
+          fi
+          go tool -modfile=tools/go.mod gitleaks git --config=.gitleaks.toml --redact --no-banner "${range[@]}" .
+
+  api:
+    # A pull request whose title marks a breaking change (for example
+    # "feat!: ...") skips the comparison, for a planned major version. The
+    # title is read when CI runs, so set it before pushing; editing it later
+    # takes effect on the next push.
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: .go-version
+      - env:
+          API_BASE: ${{ github.event.pull_request.base.sha }}
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          if [[ "$TITLE" =~ ^[a-z]+(\([^\)]*\))?!: ]]; then
+            echo "breaking change declared in the title; skipping the API comparison"
+            exit 0
+          fi
+          scripts/check.sh api
+
+  dependency-review:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/dependency-review-action@a1d282b36b6f3519aa1f3fc636f609c47dddb294 # v5.0.0
+        with:
+          fail-on-severity: low
+          license-check: true
+          vulnerability-check: true
+
+  codeql:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: .go-version
+      - uses: github/codeql-action/init@2892aa5e19bbd11bc0cff5427e3b750a04d9e3c2 # v4
+        with:
+          languages: go
+          build-mode: manual
+          queries: security-extended,security-and-quality
+      - run: scripts/check.sh build
+      - uses: github/codeql-action/analyze@2892aa5e19bbd11bc0cff5427e3b750a04d9e3c2 # v4
 
   integration-scope:
     name: Select owned broker assurance
@@ -50,7 +143,7 @@ jobs:
         env:
           EVENT_NAME: ${{ github.event_name }}
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
-          FULL_ASSURANCE: ${{ github.event_name == 'workflow_dispatch' && (inputs.full_assurance || inputs.release_dry_run) }}
+          FULL_ASSURANCE: ${{ github.event_name == 'workflow_dispatch' && inputs.full_assurance }}
         run: |
           set -euo pipefail
           case "${FULL_ASSURANCE}" in true|false) ;; *) exit 1 ;; esac
@@ -190,7 +283,7 @@ jobs:
   required:
     name: Required
     if: always()
-    needs: [ci, integration-scope, live-broker, php-interop, performance, cluster, cluster-performance]
+    needs: [check, secrets, api, dependency-review, codeql, integration-scope, live-broker, php-interop, performance, cluster, cluster-performance]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -199,7 +292,11 @@ jobs:
           SCOPE_RESULT: ${{ needs.integration-scope.result }}
           FOCUSED: ${{ needs.integration-scope.outputs.focused }}
           FULL: ${{ needs.integration-scope.outputs.full }}
-          CI_RESULT: ${{ needs.ci.result }}
+          CHECK_RESULT: ${{ needs.check.result }}
+          SECRETS_RESULT: ${{ needs.secrets.result }}
+          API_RESULT: ${{ needs.api.result }}
+          DEPENDENCY_REVIEW_RESULT: ${{ needs.dependency-review.result }}
+          CODEQL_RESULT: ${{ needs.codeql.result }}
           LIVE_BROKER_RESULT: ${{ needs.live-broker.result }}
           PHP_INTEROP_RESULT: ${{ needs.php-interop.result }}
           PERFORMANCE_RESULT: ${{ needs.performance.result }}
@@ -207,7 +304,13 @@ jobs:
           CLUSTER_PERFORMANCE_RESULT: ${{ needs.cluster-performance.result }}
         run: |
           set -euo pipefail
-          test "${CI_RESULT}" = success
+          for result in "${CHECK_RESULT}" "${SECRETS_RESULT}" "${CODEQL_RESULT}"; do
+            test "${result}" = success
+          done
+          # api and dependency-review run only for pull requests.
+          for result in "${API_RESULT}" "${DEPENDENCY_REVIEW_RESULT}"; do
+            [[ "${result}" == success || "${result}" == skipped ]]
+          done
           test "${SCOPE_RESULT}" = success
           case "${FOCUSED}" in true) focused_result=success ;; false) focused_result=skipped ;; *) exit 1 ;; esac
           case "${FULL}" in true) full_result=success ;; false) full_result=skipped ;; *) exit 1 ;; esac
